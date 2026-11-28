@@ -16,14 +16,17 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class ThreadPlanner {
     private ThreadPlanner() {}
 
-    /** Rough per-worker transient memory budget for decode+encode of one large photo. */
-    private static final long PER_WORKER_BYTES = 96L * 1024 * 1024; // ~96 MB headroom per worker
+    /** Minimum per-worker memory budget: decode+encode of a ~12 MP photo. */
+    private static final long MIN_WORKER_BYTES = 96L * 1024 * 1024;
+    /** Peak bytes per pixel in one worker: the decoded bitmap plus an 8-bit or rotated copy. */
+    private static final long BYTES_PER_PIXEL = 8;
 
     /**
      * @param ctx       context for ActivityManager
      * @param heavyEncode true for HEIC (hardware HEVC encoders often allow only 1–2 sessions)
+     * @param maxPixels width × height of the largest photo to decode, 0 when nothing is decoded
      */
-    public static int workerCount(Context ctx, boolean heavyEncode) {
+    public static int workerCount(Context ctx, boolean heavyEncode, long maxPixels) {
         int cores = Math.max(1, Runtime.getRuntime().availableProcessors());
         int desired = Math.min(4, cores);
 
@@ -34,7 +37,8 @@ public final class ThreadPlanner {
             if (mi.lowMemory) {
                 desired = 1;
             } else {
-                long byMem = Math.max(1, mi.availMem / PER_WORKER_BYTES);
+                long perWorker = Math.max(MIN_WORKER_BYTES, maxPixels * BYTES_PER_PIXEL);
+                long byMem = Math.max(1, mi.availMem / perWorker);
                 desired = (int) Math.min(desired, byMem);
             }
         }

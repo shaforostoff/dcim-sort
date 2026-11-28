@@ -108,7 +108,13 @@ public class OrganizeService extends Service {
         mover.recover();
         Recompressor rc = new Recompressor(this, repo);
 
-        int workers = ThreadPlanner.workerCount(this, req.mode.heavyEncode);
+        long maxPixels = 0;
+        if (req.mode.recompresses()) {
+            for (MediaImage img : req.images) {
+                maxPixels = Math.max(maxPixels, (long) img.width * img.height);
+            }
+        }
+        int workers = ThreadPlanner.workerCount(this, req.mode.heavyEncode, maxPixels);
 
         // Unbounded queue on purpose: a bounded one with CallerRunsPolicy made this thread run
         // tasks too, one more concurrent decode than the planner allows.
