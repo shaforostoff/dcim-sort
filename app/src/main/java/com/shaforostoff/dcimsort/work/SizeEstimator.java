@@ -101,7 +101,7 @@ public final class SizeEstimator {
             for (MediaImage img : samples) {
                 futures.add(pool.submit(() -> {
                     if (cancel != null && cancel.cancelled()) return null;
-                    long bytes = rc.encodedSize(img.contentUri(), mode, quality, CALIBRATION_LONG_SIDE);
+                    long bytes = rc.encodedSize(img.readUri(), mode, quality, CALIBRATION_LONG_SIDE);
                     return bytes > 0
                             ? new double[]{bytes, cappedMp(img, CALIBRATION_LONG_SIDE)} : null;
                 }));
