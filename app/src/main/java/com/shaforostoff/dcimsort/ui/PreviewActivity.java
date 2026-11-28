@@ -195,7 +195,9 @@ public class PreviewActivity extends Activity {
                 }
                 geoPool.shutdown();
                 try {
-                    geoPool.awaitTermination(10, TimeUnit.MINUTES);
+                    // No time cap, like the real run: a cut-off left photos in a folder named
+                    // "null". Leaving the screen interrupts this wait.
+                    geoPool.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     geoPool.shutdownNow();
