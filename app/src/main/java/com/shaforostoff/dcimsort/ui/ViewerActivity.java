@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.format.Formatter;
 import android.util.DisplayMetrics;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,7 +17,6 @@ import com.shaforostoff.dcimsort.R;
 import com.shaforostoff.dcimsort.data.CompressMode;
 import com.shaforostoff.dcimsort.data.MediaImage;
 import com.shaforostoff.dcimsort.data.MediaRepository;
-import com.shaforostoff.dcimsort.util.Formatter;
 import com.shaforostoff.dcimsort.util.SystemBars;
 import com.shaforostoff.dcimsort.work.Recompressor;
 
@@ -203,8 +203,8 @@ public class ViewerActivity extends Activity {
                 }
                 compressedBitmap = toUse;
                 overlayText = getString(R.string.compare_overlay,
-                        Formatter.humanReadableBytes(target.size),
-                        Formatter.humanReadableBytes(fcompSize));
+                        Formatter.formatShortFileSize(this, target.size),
+                        Formatter.formatShortFileSize(this, fcompSize));
                 if (holding) showCompressed(); // finger still down → reveal as soon as it's ready
             });
         });

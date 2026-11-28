@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.format.Formatter;
 import android.widget.ScrollView;
 import android.provider.MediaStore;
 import android.view.View;
@@ -31,7 +32,6 @@ import com.shaforostoff.dcimsort.data.GroupMode;
 import com.shaforostoff.dcimsort.data.MediaImage;
 import com.shaforostoff.dcimsort.data.MediaRepository;
 import com.shaforostoff.dcimsort.data.SettingsStore;
-import com.shaforostoff.dcimsort.util.Formatter;
 import com.shaforostoff.dcimsort.util.PermissionManager;
 import com.shaforostoff.dcimsort.util.Sdk;
 import com.shaforostoff.dcimsort.util.SystemBars;
@@ -568,7 +568,7 @@ public class MainActivity extends Activity implements OrganizeService.Listener {
         for (MediaImage m : inRange) originalTotal += m.size;
         if (count == 0 || !mode.recompresses()) {
             txtPlan.setText(getString(R.string.plan_summary_exact, count,
-                    Formatter.humanReadableBytes(originalTotal)));
+                    Formatter.formatShortFileSize(this, originalTotal)));
             return;
         }
         final long fOriginalTotal = originalTotal;
@@ -577,7 +577,7 @@ public class MainActivity extends Activity implements OrganizeService.Listener {
         if (cachedRatio == null) {
             // Only show the "estimating…" placeholder when we actually have to re-encode samples.
             txtPlan.setText(getString(R.string.plan_estimating_from, count,
-                    Formatter.humanReadableBytes(fOriginalTotal)));
+                    Formatter.formatShortFileSize(this, fOriginalTotal)));
         }
         final Recompressor rc = new Recompressor(this, repo);
         executor.execute(() -> {
@@ -597,8 +597,8 @@ public class MainActivity extends Activity implements OrganizeService.Listener {
             main.post(() -> {
                 if (gen == summaryGen) {
                     txtPlan.setText(getString(R.string.plan_summary_from, count,
-                            Formatter.humanReadableBytes(fOriginalTotal),
-                            Formatter.humanReadableBytes(est)));
+                            Formatter.formatShortFileSize(this, fOriginalTotal),
+                            Formatter.formatShortFileSize(this, est)));
                 }
             });
         });

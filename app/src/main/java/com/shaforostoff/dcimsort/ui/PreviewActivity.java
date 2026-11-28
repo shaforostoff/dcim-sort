@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.format.Formatter;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.BaseAdapter;
@@ -20,7 +21,6 @@ import com.shaforostoff.dcimsort.data.DateRange;
 import com.shaforostoff.dcimsort.data.GroupMode;
 import com.shaforostoff.dcimsort.data.MediaImage;
 import com.shaforostoff.dcimsort.data.MediaRepository;
-import com.shaforostoff.dcimsort.util.Formatter;
 import com.shaforostoff.dcimsort.util.ThreadPlanner;
 import com.shaforostoff.dcimsort.util.SystemBars;
 import com.shaforostoff.dcimsort.work.SizeEstimator;
@@ -257,7 +257,7 @@ public class PreviewActivity extends Activity {
         List<String> rows = new ArrayList<>();
         for (PlanFolder pf : list) {
             rows.add(getString(R.string.folder_summary, pf.name, pf.images.size(),
-                    Formatter.humanReadableBytes(pf.estBytes)));
+                    Formatter.formatShortFileSize(this, pf.estBytes)));
         }
         folderList.setAdapter(new ArrayAdapter<>(
                 this, android.R.layout.simple_list_item_1, rows));
