@@ -57,8 +57,9 @@ bool writeFile(const char *path, const uint8_t *data, size_t size) {
     FILE *f = std::fopen(path, "wb");
     if (!f) return false;
     size_t wrote = std::fwrite(data, 1, size, f);
-    std::fclose(f);
-    return wrote == size;
+    // fclose flushes the buffered tail: on a full disk it is the call that fails.
+    bool closed = std::fclose(f) == 0;
+    return wrote == size && closed;
 }
 
 // Copies a Java byte[] (may be null) into a vector; empty when null or zero-length.
@@ -542,7 +543,7 @@ Java_com_shaforostoff_dcimsort_codec_NativeCodecs_nativeEncodeJpegR(
         if (ok && baseJpeg.size() > 2)
             ok = std::fwrite(baseJpeg.data() + 2, 1, baseJpeg.size() - 2, f) == baseJpeg.size() - 2;
         w(gmJpeg);
-        std::fclose(f);
+        if (std::fclose(f) != 0) ok = false;
     }
     env->ReleaseStringUTFChars(outPath, path);
     return ok ? JNI_TRUE : JNI_FALSE;

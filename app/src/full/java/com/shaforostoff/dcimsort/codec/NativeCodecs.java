@@ -36,6 +36,11 @@ public final class NativeCodecs {
 
     private NativeCodecs() {}
 
+    // jpegli's error handler calls exit(), so inputs it would reject must never reach it.
+    private static boolean fitsJpeg(Bitmap b) {
+        return b.getWidth() <= 65500 && b.getHeight() <= 65500;
+    }
+
     public static boolean avifAvailable() {
         return LOADED && nativeAvifAvailable();
     }
@@ -65,7 +70,7 @@ public final class NativeCodecs {
     }
 
     public static boolean encodeJpeg(Bitmap base, int quality, File out) {
-        if (!LOADED || base == null || out == null) return false;
+        if (!LOADED || base == null || out == null || !fitsJpeg(base)) return false;
         try {
             return nativeEncodeJpeg(base, quality, out.getAbsolutePath());
         } catch (Throwable t) {
@@ -84,7 +89,8 @@ public final class NativeCodecs {
      */
     public static boolean encodeJpegR(Bitmap base, Bitmap gainmap, GainmapMeta meta,
                                       int quality, byte[] exifTiff, File out) {
-        if (!LOADED || base == null || gainmap == null || meta == null || out == null) return false;
+        if (!LOADED || base == null || gainmap == null || meta == null || out == null
+                || !fitsJpeg(base) || !fitsJpeg(gainmap)) return false;
         try {
             return nativeEncodeJpegR(base, gainmap, meta, quality, exifTiff,
                     out.getAbsolutePath());
