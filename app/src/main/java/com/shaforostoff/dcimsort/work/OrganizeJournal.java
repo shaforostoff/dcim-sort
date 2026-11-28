@@ -134,8 +134,9 @@ public class OrganizeJournal {
                         long id = Long.parseLong(parts[1]);
                         switch (parts[0]) {
                             case "B": inserts.put(id, parts[2]); break;
-                            // C: the new file is published, so an in-place fallback is done too.
-                            case "C": inserts.remove(id); inPlace.remove(id); break;
+                            // C does not close an O: the fallback can still roll its copy back
+                            // after C, and then the redo file is the only good copy. D closes O.
+                            case "C": inserts.remove(id); break;
                             case "X": inserts.remove(id); break;
                             case "O": if (parts.length >= 6) inPlace.put(id, parts); break;
                             case "D": inPlace.remove(id); break;
