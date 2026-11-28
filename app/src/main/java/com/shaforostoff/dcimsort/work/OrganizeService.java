@@ -100,6 +100,17 @@ public class OrganizeService extends Service {
         return START_NOT_STICKY;
     }
 
+    /**
+     * Android 15+ allows dataSync services 6 hours a day and crashes the app unless the service
+     * stops within seconds. Stop now; the control thread lets the photos in flight finish (the
+     * journal covers a kill meanwhile) and reports a stopped run.
+     */
+    @Override
+    public void onTimeout(int startId, int fgsType) {
+        stop.set(true);
+        stopSelf();
+    }
+
     private void run(OrganizeRequest req) {
         MediaRepository repo = new MediaRepository(this);
         TargetResolver targets = new TargetResolver(this, repo, req.groupMode);
@@ -252,6 +263,8 @@ public class OrganizeService extends Service {
             Listener l = listener;
             if (l != null) l.onProgress(done, total, folder);
         });
+        // Once stopped, the service may already be gone: a late update would leave a notification.
+        if (stop.get()) return;
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (nm != null) nm.notify(NOTI_ID, buildNotification(done, total, folder));
     }
