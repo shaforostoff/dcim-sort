@@ -37,10 +37,11 @@
         android:theme="@style/Theme.DCIMSort">
         <!-- configChanges: rotation/fold/resize must not restart these screens - the picker counts
              the library and Preview geocodes every photo (minutes of work), and the viewer would
-             lose its image. uiMode/locale are deliberately absent so themes and languages reload. -->
+             lose its image. uiMode/locale are deliberately absent so themes and languages reload,
+             and density so dp sizes are re-resolved (nothing re-inflates layouts by hand). -->
         <activity
             android:name=".ui.MainActivity"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.DCIMSort"
@@ -53,19 +54,19 @@
 
         <activity
             android:name=".ui.FolderPickerActivity"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation"
             android:exported="false"
             android:label="@string/title_pick_folder" />
 
         <activity
             android:name=".ui.PreviewActivity"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation"
             android:exported="false"
             android:label="@string/title_preview" />
 
         <activity
             android:name=".ui.ViewerActivity"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation"
             android:exported="false"
             android:theme="@style/Theme.DCIMSort.Fullscreen" />
 

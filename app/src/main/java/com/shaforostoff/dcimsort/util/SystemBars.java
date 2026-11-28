@@ -1,6 +1,7 @@
 package com.shaforostoff.dcimsort.util;
 
 import android.app.Activity;
+import android.graphics.Insets;
 import android.view.View;
 import android.view.WindowInsets;
 
@@ -11,11 +12,20 @@ import android.view.WindowInsets;
 public final class SystemBars {
     private SystemBars() {}
 
-    /** Pads the activity's content view by the system-bar insets on all four sides. */
+    /** Pads the activity's content view out from under the system bars and the display cutout. */
     public static void padContent(Activity activity) {
         View root = activity.findViewById(android.R.id.content);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
-            v.setPadding(left(insets), top(insets), right(insets), bottom(insets));
+            if (Sdk.atLeastR()) {
+                // systemBars() leaves out the cutout, and from API 35 the window always draws under
+                // it, so a side cutout in landscape would cover content.
+                Insets i = insets.getInsets(
+                        WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                v.setPadding(i.left, i.top, i.right, i.bottom);
+            } else {
+                v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                        insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+            }
             return insets;
         });
         root.requestApplyInsets();
@@ -25,18 +35,6 @@ public final class SystemBars {
         return Sdk.atLeastR()
                 ? insets.getInsets(WindowInsets.Type.systemBars()).top
                 : insets.getSystemWindowInsetTop();
-    }
-
-    public static int left(WindowInsets insets) {
-        return Sdk.atLeastR()
-                ? insets.getInsets(WindowInsets.Type.systemBars()).left
-                : insets.getSystemWindowInsetLeft();
-    }
-
-    public static int right(WindowInsets insets) {
-        return Sdk.atLeastR()
-                ? insets.getInsets(WindowInsets.Type.systemBars()).right
-                : insets.getSystemWindowInsetRight();
     }
 
     public static int bottom(WindowInsets insets) {

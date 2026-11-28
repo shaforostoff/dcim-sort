@@ -42,7 +42,6 @@ public class ZoomableImageView extends ImageView {
     private GestureDetector gestureDetector;
 
     private float baseScale = 1f, minScale = 1f, midScale = 2.5f, maxScale = 4f;
-    private boolean needFit = true;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable longPressRunnable;
@@ -85,7 +84,6 @@ public class ZoomableImageView extends ImageView {
 
     /** Sets a new image and refits to the view. */
     public void setImageFitted(Bitmap bmp) {
-        needFit = true;
         super.setImageBitmap(bmp);
         if (getWidth() > 0 && getHeight() > 0) computeBaseFit();
     }
@@ -124,7 +122,6 @@ public class ZoomableImageView extends ImageView {
         float dy = (vh - dh * scale) / 2f;
         matrix.postTranslate(dx, dy);
         setImageMatrix(matrix);
-        needFit = false;
     }
 
     private float currentScale() {

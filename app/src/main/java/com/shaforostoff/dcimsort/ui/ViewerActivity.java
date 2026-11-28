@@ -35,6 +35,7 @@ public class ViewerActivity extends Activity {
     private TextView overlay, hint;
     private CheckBox btnExclude;
 
+    private ViewerData data;            // the handoff, kept to put back on a recreate
     private List<MediaImage> images;
     private int currentIndex;
     private MediaImage image;
@@ -60,7 +61,7 @@ public class ViewerActivity extends Activity {
         hint = findViewById(R.id.hint);
         btnExclude = findViewById(R.id.btn_exclude);
 
-        ViewerData data = ViewerData.take();
+        data = ViewerData.take();
         if (data == null || data.images == null || data.index < 0 || data.index >= data.images.size()) {
             finish();
             return;
@@ -263,13 +264,8 @@ public class ViewerActivity extends Activity {
         // (theme or locale change) would otherwise find none and finish(). Put it back, at the
         // photo the user has swiped to.
         if (isChangingConfigurations() && images != null) {
-            ViewerData d = new ViewerData();
-            d.images = images;
-            d.index = currentIndex;
-            d.mode = mode;
-            d.quality = quality;
-            d.skipFav = skipFav;
-            ViewerData.set(d);
+            data.index = currentIndex;
+            ViewerData.set(data);
         }
         executor.shutdownNow();
         if (originalBitmap != null) originalBitmap.recycle();
