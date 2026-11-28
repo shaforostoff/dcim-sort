@@ -25,8 +25,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -110,11 +110,10 @@ public class OrganizeService extends Service {
 
         int workers = ThreadPlanner.workerCount(this, req.mode.heavyEncode);
 
-        ThreadPoolExecutor pool = new ThreadPoolExecutor(
-                workers, workers, 0L, TimeUnit.MILLISECONDS,
-                new LinkedBlockingQueue<>(workers * 4),
-                ThreadPlanner.backgroundFactory("organize"),
-                new ThreadPoolExecutor.CallerRunsPolicy());
+        // Unbounded queue on purpose: a bounded one with CallerRunsPolicy made this thread run
+        // tasks too, one more concurrent decode than the planner allows.
+        ExecutorService pool = Executors.newFixedThreadPool(
+                workers, ThreadPlanner.backgroundFactory("organize"));
 
         final int total = req.images.size();
         final boolean skipLowGain = req.skipLowGain;
