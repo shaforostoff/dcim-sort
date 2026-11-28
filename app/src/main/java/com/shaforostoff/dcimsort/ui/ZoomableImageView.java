@@ -99,7 +99,9 @@ public class ZoomableImageView extends ImageView {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        if (needFit && getDrawable() != null) computeBaseFit();
+        // Always refit: a viewport change (rotation, fold, window resize) invalidates the
+        // matrix computed for the old size, zoomed or not.
+        if (getDrawable() != null) computeBaseFit();
     }
 
     private void computeBaseFit() {

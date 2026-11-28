@@ -11,11 +11,11 @@ import android.view.WindowInsets;
 public final class SystemBars {
     private SystemBars() {}
 
-    /** Pads the activity's content view by the top and bottom system-bar insets. */
+    /** Pads the activity's content view by the system-bar insets on all four sides. */
     public static void padContent(Activity activity) {
         View root = activity.findViewById(android.R.id.content);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
-            v.setPadding(0, top(insets), 0, bottom(insets));
+            v.setPadding(left(insets), top(insets), right(insets), bottom(insets));
             return insets;
         });
         root.requestApplyInsets();
@@ -25,6 +25,18 @@ public final class SystemBars {
         return Sdk.atLeastR()
                 ? insets.getInsets(WindowInsets.Type.systemBars()).top
                 : insets.getSystemWindowInsetTop();
+    }
+
+    public static int left(WindowInsets insets) {
+        return Sdk.atLeastR()
+                ? insets.getInsets(WindowInsets.Type.systemBars()).left
+                : insets.getSystemWindowInsetLeft();
+    }
+
+    public static int right(WindowInsets insets) {
+        return Sdk.atLeastR()
+                ? insets.getInsets(WindowInsets.Type.systemBars()).right
+                : insets.getSystemWindowInsetRight();
     }
 
     public static int bottom(WindowInsets insets) {

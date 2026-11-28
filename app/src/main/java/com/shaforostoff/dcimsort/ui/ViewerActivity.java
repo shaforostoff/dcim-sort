@@ -259,6 +259,18 @@ public class ViewerActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        // ViewerData.take() consumes the handoff, so a recreate the manifest doesn't absorb
+        // (theme or locale change) would otherwise find none and finish(). Put it back, at the
+        // photo the user has swiped to.
+        if (isChangingConfigurations() && images != null) {
+            ViewerData d = new ViewerData();
+            d.images = images;
+            d.index = currentIndex;
+            d.mode = mode;
+            d.quality = quality;
+            d.skipFav = skipFav;
+            ViewerData.set(d);
+        }
         executor.shutdownNow();
         if (originalBitmap != null) originalBitmap.recycle();
         if (compressedBitmap != null) compressedBitmap.recycle();
