@@ -108,6 +108,9 @@ public class MainActivity extends Activity implements OrganizeService.Listener {
 
         settings = new SettingsStore(this);
         repo = new MediaRepository(this);
+        // Held until onDestroy, not onPause: a run that ends while the screen is off must still
+        // reach onDone, or the buttons stay disabled when the user comes back.
+        OrganizeService.setListener(this);
 
         bindViews();
         setupControls();
@@ -712,7 +715,6 @@ public class MainActivity extends Activity implements OrganizeService.Listener {
     @Override
     protected void onResume() {
         super.onResume();
-        OrganizeService.setListener(this);
         if (OrganizeService.RUNNING) {
             setBusy(true);
             progressGroup.setVisibility(View.VISIBLE);
@@ -720,12 +722,6 @@ public class MainActivity extends Activity implements OrganizeService.Listener {
         } else if (allImages != null) {
             recomputeSummary();
         }
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        OrganizeService.setListener(null);
     }
 
     @Override
@@ -820,6 +816,7 @@ public class MainActivity extends Activity implements OrganizeService.Listener {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        OrganizeService.setListener(null);
         executor.shutdownNow();
     }
 }
