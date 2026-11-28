@@ -68,6 +68,7 @@
     <string name="hold_to_compare">Mantén pulsado para comparar con la versión comprimida</string>
     <string name="favorite_no_compress">Favorita: no se comprimirá</string>
     <string name="compressing">Comprimiendo…</string>
+    <string name="compress_failed">Error al comprimir</string>
 
     <!-- Folder sort -->
     <string name="sort_by_count">Cantidad</string>

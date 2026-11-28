@@ -68,6 +68,7 @@
     <string name="hold_to_compare">Pridržite za primerjavo s stisnjeno različico</string>
     <string name="favorite_no_compress">Priljubljeno — ne bo stisnjeno</string>
     <string name="compressing">Stiskanje…</string>
+    <string name="compress_failed">Stiskanje ni uspelo</string>
 
     <!-- Folder sort -->
     <string name="sort_by_count">Število</string>

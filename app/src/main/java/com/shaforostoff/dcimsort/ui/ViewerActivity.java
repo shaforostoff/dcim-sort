@@ -170,13 +170,19 @@ public class ViewerActivity extends Activity {
         final int want = shown != null ? Math.max(shown.getWidth(), shown.getHeight()) : maxDim;
         executor.execute(() -> {
             File temp = rc.compressToTemp(target.readUri(), mode, quality);
-            if (temp == null) return;
+            if (temp == null) {
+                postCompressFailed(gen);
+                return;
+            }
             long compSize = temp.length();
             // Never decode the temp at full resolution: it is only shown in the compare
             // overlay, which is bounded by screenMaxDim() just like the original.
             Bitmap bmp = rc.decodeOriented(Uri.fromFile(temp), want);
             temp.delete();
-            if (bmp == null) return;
+            if (bmp == null) {
+                postCompressFailed(gen);
+                return;
+            }
             final long fcompSize = compSize;
             final Bitmap fbmp = bmp;
             main.post(() -> {
@@ -201,6 +207,15 @@ public class ViewerActivity extends Activity {
                         Formatter.humanReadableBytes(fcompSize));
                 if (holding) showCompressed(); // finger still down → reveal as soon as it's ready
             });
+        });
+    }
+
+    /** The compare encode failed: say so while held, and let the next hold retry. */
+    private void postCompressFailed(int gen) {
+        main.post(() -> {
+            if (gen != generation) return;
+            compressionStarted = false;
+            if (holding) overlay.setText(R.string.compress_failed);
         });
     }
 

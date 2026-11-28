@@ -71,6 +71,7 @@
     <string name="hold_to_compare">Hold to compare compressed</string>
     <string name="favorite_no_compress">Favorite — won\'t compress</string>
     <string name="compressing">Compressing…</string>
+    <string name="compress_failed">Compression failed</string>
 
     <!-- Folder sort -->
     <string name="sort_by_count">Count</string>

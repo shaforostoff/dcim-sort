@@ -68,6 +68,7 @@
     <string name="hold_to_compare">Утримуйте, щоб порівняти зі стисненим</string>
     <string name="favorite_no_compress">Улюблене — не буде стиснуто</string>
     <string name="compressing">Стиснення…</string>
+    <string name="compress_failed">Не вдалося стиснути</string>
 
     <!-- Folder sort -->
     <string name="sort_by_count">Кількість</string>

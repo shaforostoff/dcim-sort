@@ -68,6 +68,7 @@
     <string name="hold_to_compare">Удерживайте для сравнения со сжатым</string>
     <string name="favorite_no_compress">Избранное — не будет сжато</string>
     <string name="compressing">Сжатие…</string>
+    <string name="compress_failed">Не удалось сжать</string>
 
     <!-- Folder sort -->
     <string name="sort_by_count">Количество</string>
