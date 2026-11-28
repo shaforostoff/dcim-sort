@@ -30,7 +30,7 @@
 </head>
 <body>
   <h1>Privacy Policy</h1>
-  <p><strong>Last updated:</strong> June 26, 2026</p>
+  <p><strong>Last updated:</strong> November 28, 2026</p>
 
   <h2>1. Introduction</h2>
   <p>
@@ -63,8 +63,8 @@
     locally, never uploaded, and can be cleared by clearing the app's data in Android Settings.
   </p>
   <p>
-    When the Android on-device Geocoder is unavailable, GPS coordinates (latitude/longitude
-    only — no photos or files) may be sent to the
+    When the Android on-device Geocoder is unavailable, GPS coordinates rounded to about 1 km
+    (latitude/longitude only — no photos or files) may be sent to the
     <a href="https://nominatim.openstreetmap.org">OpenStreetMap Nominatim</a> service to
     obtain a place name. See the <a href="#permissions">Permissions</a> section for details.
   </p>
@@ -85,15 +85,15 @@
     <li>
       <strong>Media location</strong> (<code>ACCESS_MEDIA_LOCATION</code>) — required on
       Android 10+ to read un-redacted GPS coordinates embedded in photo EXIF metadata.
-      Used solely to organize photos by location; coordinates are never transmitted off the
-      device.
+      Used solely to organize photos by location; coordinates leave the device only, rounded to
+      about 1 km, for the reverse-geocoding fallback described below.
     </li>
     <li>
       <strong>Internet &amp; network state</strong> (<code>INTERNET</code>,
       <code>ACCESS_NETWORK_STATE</code>) — used only as a fallback for reverse-geocoding
       (converting GPS coordinates to a city or country name) when the on-device Android
-      Geocoder service is unavailable. No photos, files, or personal data are uploaded or
-      transmitted.
+      Geocoder service is unavailable. Only coordinates rounded to about 1 km are sent; no
+      photos or files are uploaded.
     </li>
     <li>
       <strong>Foreground service</strong> (<code>FOREGROUND_SERVICE</code>,
@@ -107,13 +107,15 @@
   </ul>
   <p>
     All permission-gated operations are performed <strong>locally on your device</strong>.
-    No files or metadata are sent to any server or third party.
+    No files are sent to any server or third party; the only metadata that can leave the device
+    is the rounded coordinates sent to OpenStreetMap Nominatim, described above.
   </p>
 
   <h2>4. Third-Party Sharing</h2>
   <p>
-    DCIM Sort does not share any data with third parties, advertisers, analytics providers,
-    or external services.
+    DCIM Sort does not share any data with advertisers or analytics providers. The only external
+    service it contacts is OpenStreetMap Nominatim, and only with coordinates rounded to about
+    1 km, when the on-device Geocoder is unavailable.
   </p>
 
   <h2>5. Security</h2>

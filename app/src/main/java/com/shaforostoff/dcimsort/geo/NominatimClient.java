@@ -31,9 +31,10 @@ public class NominatimClient {
         rateLimit();
         HttpURLConnection conn = null;
         try {
+            // Two decimals (~1 km) is plenty for zoom=10 (city) and does not reveal a home address.
             String url = ENDPOINT
-                    + "&lat=" + String.format(Locale.US, "%.6f", lat)
-                    + "&lon=" + String.format(Locale.US, "%.6f", lon);
+                    + "&lat=" + String.format(Locale.US, "%.2f", lat)
+                    + "&lon=" + String.format(Locale.US, "%.2f", lon);
             conn = (HttpURLConnection) new URL(url).openConnection();
             conn.setRequestProperty("User-Agent", USER_AGENT);
             conn.setRequestProperty("Accept", "application/json");
