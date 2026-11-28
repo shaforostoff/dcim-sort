@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.DCIMSort" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Edge-to-edge (mandatory from API 35) puts the light background behind the status bar,
+         where the system's default white icons are invisible. The night theme keeps them white.
+         Fullscreen sets its own parent, so the black viewer is unaffected. -->
+    <style name="Theme.DCIMSort" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 
     <style name="Theme.DCIMSort.Fullscreen" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@android:color/black</item>
