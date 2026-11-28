@@ -225,21 +225,29 @@ static std::vector<uint8_t> encodeToJpegBuffer(
     setMemDest(&cinfo, buf);
     cinfo.image_width      = w;
     cinfo.image_height     = h;
-    cinfo.input_components = grayscale ? 1 : 3;
-    cinfo.in_color_space   = grayscale ? JCS_GRAYSCALE : JCS_RGB;
+    cinfo.input_components = grayscale ? 1 : 4;
+    cinfo.in_color_space   = grayscale ? JCS_GRAYSCALE : JCS_EXT_RGBA; // jpegli ignores alpha
     jpegli_set_defaults(&cinfo);
     jpegli_set_quality(&cinfo, quality, TRUE);
+    // Optimal Huffman tables: ~3% smaller at q80 (~18% at q100) for the same speed, but buffers the
+    // whole image's tokens (~1-2 bytes/pixel) instead of streaming them out.
+    cinfo.optimize_coding = TRUE;
     jpegli_start_compress(&cinfo, TRUE);
-    // One packed row at a time: RGB (alpha dropped), or one channel for grayscale.
     auto *src = reinterpret_cast<const uint8_t *>(pixels);
-    const uint32_t comps = grayscale ? 1 : 3, srcStep = isRgba ? 4 : 1;
-    std::vector<uint8_t> row((size_t) w * comps);
-    while (cinfo.next_scanline < h) {
-        const uint8_t *s = src + (size_t) cinfo.next_scanline * stride;
-        for (uint32_t x = 0; x < w; ++x)
-            for (uint32_t c = 0; c < comps; ++c) row[x * comps + c] = s[x * srcStep + c];
-        JSAMPROW r = row.data();
-        jpegli_write_scanlines(&cinfo, &r, 1);
+    if (isRgba && grayscale) {
+        // Gray from the R channel needs a packed copy; everything else is fed straight in.
+        std::vector<uint8_t> row(w);
+        while (cinfo.next_scanline < h) {
+            const uint8_t *s = src + (size_t) cinfo.next_scanline * stride;
+            for (uint32_t x = 0; x < w; ++x) row[x] = s[x * 4];
+            JSAMPROW r = row.data();
+            jpegli_write_scanlines(&cinfo, &r, 1);
+        }
+    } else {
+        std::vector<JSAMPROW> rows(h);
+        for (uint32_t y = 0; y < h; ++y) rows[y] = const_cast<uint8_t *>(src + (size_t) y * stride);
+        while (cinfo.next_scanline < h)
+            jpegli_write_scanlines(&cinfo, rows.data() + cinfo.next_scanline, h - cinfo.next_scanline);
     }
     jpegli_finish_compress(&cinfo);
     jpegli_destroy_compress(&cinfo);
