@@ -299,9 +299,9 @@ public class Recompressor {
         return true;
     }
 
-    /** The bitmap's UltraHDR gain map, or null. Gain maps only decode on Android 16+. */
+    /** The bitmap's UltraHDR gain map, or null. Gain maps only decode on Android 14+. */
     private static GainmapMeta gainmap(Bitmap bmp) {
-        if (!Sdk.atLeastBaklava() || !bmp.hasGainmap()) return null;
+        if (!Sdk.atLeastU() || !bmp.hasGainmap()) return null;
         Gainmap g = bmp.getGainmap();
         return g != null ? toGainmapMeta(g) : null;
     }

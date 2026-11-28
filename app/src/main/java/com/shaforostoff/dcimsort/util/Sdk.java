@@ -26,6 +26,11 @@ public final class Sdk {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU;
     }
 
+    /** Android 14 (API 34) — UltraHDR JPEGs decode with their gain map (Bitmap.getGainmap). */
+    public static boolean atLeastU() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
+    }
+
     /** Android 16 (API 36) — mandated AV1 image encoder; AVIF encoding available. */
     public static boolean atLeastBaklava() {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA;
