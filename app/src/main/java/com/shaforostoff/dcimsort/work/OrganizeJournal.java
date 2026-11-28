@@ -127,25 +127,7 @@ public class OrganizeJournal {
         Map<Long, String[]> inPlace = new HashMap<>();
         if (file.exists()) {
             try (BufferedReader r = new BufferedReader(new FileReader(file))) {
-                String line;
-                while ((line = r.readLine()) != null) {
-                    String[] parts = line.split("\t");
-                    try {
-                        long id = Long.parseLong(parts[1]);
-                        switch (parts[0]) {
-                            case "B": inserts.put(id, parts[2]); break;
-                            // C does not close an O: the fallback can still roll its copy back
-                            // after C, and then the redo file is the only good copy. D closes O.
-                            case "C": inserts.remove(id); break;
-                            case "X": inserts.remove(id); break;
-                            case "O": if (parts.length >= 6) inPlace.put(id, parts); break;
-                            case "D": inPlace.remove(id); break;
-                            default: break;
-                        }
-                    } catch (RuntimeException ignore) {
-                        // Torn last line from a kill mid-append.
-                    }
-                }
+                replay(r, inserts, inPlace);
             } catch (IOException ignore) {
             }
         }
@@ -174,5 +156,32 @@ public class OrganizeJournal {
         if (leftovers != null) for (File f : leftovers) f.delete();
         file.delete();
         return pending;
+    }
+
+    /**
+     * Replays journal lines in order into the inserts (id → new URI) and in-place overwrites
+     * (id → O fields) that are still open after them.
+     */
+    static void replay(BufferedReader r, Map<Long, String> inserts, Map<Long, String[]> inPlace)
+            throws IOException {
+        String line;
+        while ((line = r.readLine()) != null) {
+            String[] parts = line.split("\t");
+            try {
+                long id = Long.parseLong(parts[1]);
+                switch (parts[0]) {
+                    case "B": inserts.put(id, parts[2]); break;
+                    // C does not close an O: the fallback can still roll its copy back
+                    // after C, and then the redo file is the only good copy. D closes O.
+                    case "C": inserts.remove(id); break;
+                    case "X": inserts.remove(id); break;
+                    case "O": if (parts.length >= 6) inPlace.put(id, parts); break;
+                    case "D": inPlace.remove(id); break;
+                    default: break;
+                }
+            } catch (RuntimeException ignore) {
+                // Torn last line from a kill mid-append.
+            }
+        }
     }
 }
