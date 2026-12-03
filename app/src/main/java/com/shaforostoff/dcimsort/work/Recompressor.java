@@ -3,6 +3,7 @@ package com.shaforostoff.dcimsort.work;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.ColorSpace;
 import android.graphics.Gainmap;
 import android.graphics.ImageDecoder;
 import android.media.MediaCodecInfo;
@@ -35,7 +36,8 @@ import java.util.Map;
 /**
  * Decodes, re-encodes (WebP/HEIC/AVIF) and re-injects metadata. The output is written to a temp file
  * in the cache dir; callers publish it (MediaStore insert or legacy file write). Honest limitation:
- * ICC/wide-gamut profiles are lost (pixels normalize to sRGB). EXIF/GPS is re-injected for WebP via
+ * only WebP and JPEG keep a wide-gamut (e.g. Display P3) source's gamut, since those outputs embed
+ * the ICC profile; HEIC/AVIF are written untagged, so their input is decoded to sRGB. EXIF/GPS is re-injected for WebP via
  * ExifInterface; for HEIC/AVIF (which ExifInterface can only read) the Exif block is handed to the
  * HEIF/AVIF writer, whose muxer stores it as the image's {@code Exif} item. XMP is not carried into
  * HEIC/AVIF (it would need a separate {@code mime} item).
@@ -116,7 +118,11 @@ public class Recompressor {
      */
     private File compressToTemp(Uri source, CompressMode mode, int quality, int maxLongSide,
                                 boolean embedExif) {
-        Bitmap decoded = decodeOriented(source, maxLongSide);
+        // WebP (Bitmap.compress) and jpegli (NativeCodecs) embed the bitmap's ICC profile;
+        // HeifWriter and libavif don't, so a P3 bitmap would be read back as sRGB (washed-out
+        // colors). Convert those to sRGB up front.
+        boolean keepsIcc = mode == CompressMode.WEBP || mode == CompressMode.JPEG;
+        Bitmap decoded = decodeOriented(source, maxLongSide, !keepsIcc);
         if (decoded == null) return null;
         // jpegli and libavif take 8-bit RGBA only; 10-bit HDR sources decode as RGBA_1010102/F16.
         Bitmap bmp = decoded.getConfig() == Bitmap.Config.ARGB_8888
@@ -175,16 +181,21 @@ public class Recompressor {
      * the original is kept rather than quietly replaced at lower resolution.
      */
     public Bitmap decodeOriented(Uri uri, int maxLongSide) {
+        return decodeOriented(uri, maxLongSide, false);
+    }
+
+    /** @param srgb convert to sRGB instead of keeping the source's (possibly wide) color space. */
+    private Bitmap decodeOriented(Uri uri, int maxLongSide, boolean srgb) {
         try {
             if (Sdk.atLeastP()) {
-                return decodeWithImageDecoder(uri, maxLongSide);
+                return decodeWithImageDecoder(uri, maxLongSide, srgb);
             }
-            return decodeLegacy(uri, maxLongSide);
+            return decodeLegacy(uri, maxLongSide, srgb);
         } catch (Throwable t) {
             // OOM or decode failure: retry once at half size.
             if (maxLongSide > 1024) {
                 try {
-                    return decodeOriented(uri, maxLongSide / 2);
+                    return decodeOriented(uri, maxLongSide / 2, srgb);
                 } catch (Throwable ignore) {
                     return null;
                 }
@@ -193,11 +204,12 @@ public class Recompressor {
         }
     }
 
-    private Bitmap decodeWithImageDecoder(Uri uri, int maxLongSide) throws IOException {
+    private Bitmap decodeWithImageDecoder(Uri uri, int maxLongSide, boolean srgb) throws IOException {
         ImageDecoder.Source src = ImageDecoder.createSource(ctx.getContentResolver(), uri);
         return ImageDecoder.decodeBitmap(src, (decoder, info, source) -> {
             decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
             decoder.setMutableRequired(false);
+            if (srgb) decoder.setTargetColorSpace(ColorSpace.get(ColorSpace.Named.SRGB));
             if (maxLongSide > 0) {
                 Size sz = info.getSize();
                 int longest = Math.max(sz.getWidth(), sz.getHeight());
@@ -211,7 +223,7 @@ public class Recompressor {
         });
     }
 
-    private Bitmap decodeLegacy(Uri uri, int maxLongSide) throws IOException {
+    private Bitmap decodeLegacy(Uri uri, int maxLongSide, boolean srgb) throws IOException {
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
         try (InputStream in = ctx.getContentResolver().openInputStream(uri)) {
@@ -224,6 +236,9 @@ public class Recompressor {
         }
         BitmapFactory.Options opts = new BitmapFactory.Options();
         opts.inSampleSize = sample;
+        if (srgb && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            opts.inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB);
+        }
         Bitmap bmp;
         try (InputStream in = ctx.getContentResolver().openInputStream(uri)) {
             bmp = BitmapFactory.decodeStream(in, null, opts);

@@ -214,9 +214,10 @@ static void setMemDest(j_compress_ptr cinfo, std::vector<uint8_t> &buf) {
 
 // Encodes pixels to a JPEG buffer. isRgba: source is RGBA_8888 (else ALPHA_8; implies grayscale).
 // grayscale: encode as JCS_GRAYSCALE using the R channel (RGBA) or the single byte (A_8).
+// icc: ICC profile describing the pixels' color space, written as APP2; empty for sRGB.
 static std::vector<uint8_t> encodeToJpegBuffer(
         const void *pixels, uint32_t w, uint32_t h, uint32_t stride,
-        bool isRgba, int quality, bool grayscale) {
+        bool isRgba, int quality, bool grayscale, const std::vector<uint8_t> &icc = {}) {
     std::vector<uint8_t> buf;
     jpeg_compress_struct cinfo;
     jpeg_error_mgr jerr;
@@ -233,6 +234,7 @@ static std::vector<uint8_t> encodeToJpegBuffer(
     // whole image's tokens (~1-2 bytes/pixel) instead of streaming them out.
     cinfo.optimize_coding = TRUE;
     jpegli_start_compress(&cinfo, TRUE);
+    if (!icc.empty()) jpegli_write_icc_profile(&cinfo, icc.data(), (unsigned int) icc.size());
     auto *src = reinterpret_cast<const uint8_t *>(pixels);
     if (isRgba && grayscale) {
         // Gray from the R channel needs a packed copy; everything else is fed straight in.
@@ -477,13 +479,13 @@ Java_com_shaforostoff_dcimsort_codec_NativeCodecs_nativeAvifAvailable(
 
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_shaforostoff_dcimsort_codec_NativeCodecs_nativeEncodeJpeg(
-        JNIEnv *env, jclass, jobject base, jint quality, jstring outPath) {
+        JNIEnv *env, jclass, jobject base, jint quality, jbyteArray icc, jstring outPath) {
     LockedBitmap bmp;
     if (!bmp.lock(env, base)) return JNI_FALSE;
     if (bmp.info.format != ANDROID_BITMAP_FORMAT_RGBA_8888) return JNI_FALSE;
     std::vector<uint8_t> jpeg = encodeToJpegBuffer(
             bmp.pixels, bmp.info.width, bmp.info.height, bmp.info.stride,
-            /*isRgba=*/true, (int) quality, /*grayscale=*/false);
+            /*isRgba=*/true, (int) quality, /*grayscale=*/false, toBytes(env, icc));
     if (jpeg.empty()) return JNI_FALSE;
     const char *path = env->GetStringUTFChars(outPath, nullptr);
     if (!path) return JNI_FALSE;
@@ -499,7 +501,7 @@ Java_com_shaforostoff_dcimsort_codec_NativeCodecs_nativeEncodeJpeg(
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_shaforostoff_dcimsort_codec_NativeCodecs_nativeEncodeJpegR(
         JNIEnv *env, jclass, jobject base, jobject gainmapBitmap,
-        jobject meta, jint quality, jbyteArray exifTiff, jstring outPath) {
+        jobject meta, jint quality, jbyteArray icc, jbyteArray exifTiff, jstring outPath) {
     LockedBitmap baseBmp, gmBmp;
     if (!baseBmp.lock(env, base)) return JNI_FALSE;
     if (baseBmp.info.format != ANDROID_BITMAP_FORMAT_RGBA_8888) return JNI_FALSE;
@@ -516,7 +518,7 @@ Java_com_shaforostoff_dcimsort_codec_NativeCodecs_nativeEncodeJpegR(
 
     std::vector<uint8_t> baseJpeg = encodeToJpegBuffer(
             baseBmp.pixels, baseBmp.info.width, baseBmp.info.height, baseBmp.info.stride,
-            /*isRgba=*/true, (int) quality, /*grayscale=*/false);
+            /*isRgba=*/true, (int) quality, /*grayscale=*/false, toBytes(env, icc));
     if (baseJpeg.size() < 4) return JNI_FALSE;
 
     std::vector<uint8_t> gmJpeg = encodeToJpegBuffer(
